@@ -4,6 +4,8 @@ kind: Service
 metadata:
   name: pihole
   namespace: pihole
+  annotations:
+    metallb.universe.tf/address-pool: pihole
 spec:
   selector:
     app: pihole
@@ -19,4 +21,6 @@ spec:
       targetPort: 53
       protocol: UDP
       name: dns-udp
-  type: LoadBalancer
+  externalIPs:
+    - 192.168.1.2
+    - 192.168.1.66
