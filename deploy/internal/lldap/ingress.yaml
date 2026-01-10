@@ -4,7 +4,8 @@ metadata:
   name: ingress
 spec:
   entryPoints:
-    - int-web
+    - int-web-secure
+  tls: {}
   routes:
     - kind: Rule
       match: Host(`lldap.internal.ticklethepanda.co.uk`)
