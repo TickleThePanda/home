@@ -4,7 +4,7 @@ on:
   push:
     branches: main
     paths:
-    - apps/librofm-sync/**
+    - apps/sync-runner/**
     - .github/workflows/build--librofm-sync.yml
   workflow_dispatch:
 
@@ -36,11 +36,12 @@ jobs:
         run: |
           docker buildx build --push \
           --tag ticklethepanda/librofm-sync:latest \
-          --platform linux/amd64,linux/arm64 ./apps/librofm-sync/
+          --platform linux/amd64,linux/arm64 \
+          -f apps/sync-runner/Dockerfile.librofm ./apps/sync-runner/
       - name: Setup k8s context
         uses: azure/k8s-set-context@v4
         with:
           method: kubeconfig
           kubeconfig: ${{ secrets.KUBE_CONFIG }}
-      - name: Restart librofm-sync container
-        run: ./restart-container.sh audiobookshelf app=audiobookshelf librofm-sync
+      - name: Rollout latest image
+        run: kubectl rollout restart deployment/audiobookshelf --namespace=audiobookshelf
