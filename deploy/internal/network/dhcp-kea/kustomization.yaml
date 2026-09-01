@@ -13,3 +13,4 @@ configMapGenerator:
   - name: kea-config
     files:
       - dhcp4.json
+      - kea-dhcp-ddns.json
