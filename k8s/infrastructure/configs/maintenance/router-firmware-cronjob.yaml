@@ -33,7 +33,7 @@ spec:
             runAsGroup: 65534
           containers:
             - name: router-firmware
-              image: alpine/k8s:1.37.2
+              image: alpine/k8s:1.37.3
               command: [bash, /config/router-firmware.sh]
               env:
                 - name: GITHUB_TOKEN

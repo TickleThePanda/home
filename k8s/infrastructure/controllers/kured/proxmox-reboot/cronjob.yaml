@@ -39,7 +39,7 @@ spec:
             runAsGroup: 65534
           containers:
             - name: proxmox-reboot
-              image: alpine/k8s:1.37.2
+              image: alpine/k8s:1.37.3
               command: [bash, /config/proxmox-reboot.sh]
               env:
                 - name: PVE_TOKEN
