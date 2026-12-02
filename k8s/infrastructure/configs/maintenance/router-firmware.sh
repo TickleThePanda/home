@@ -164,6 +164,19 @@ if [[ $conclusion == success ]]; then
     trap - EXIT
     release_lock
     log "released kured's lock"
+    # The scheduled path works end to end again, so earlier failures are
+    # stale. Deleting their Jobs clears RouterFirmwareFailed. This run took
+    # the lock, so no earlier run still holds it.
+    k -n maintenance get jobs -o json \
+        | jq -r '.items[]
+            | select(any(.metadata.ownerReferences[]?; .kind == "CronJob" and .name == "router-firmware"))
+            | select((.status.failed // 0) > 0)
+            | .metadata.name' \
+        | while read -r job; do
+            k -n maintenance delete job "$job" --ignore-not-found >/dev/null \
+                && log "deleted earlier failed Job $job" \
+                || log "cannot delete earlier failed Job $job"
+        done || log "cannot list earlier failed Jobs"
     exit 0
 fi
 

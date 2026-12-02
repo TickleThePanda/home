@@ -30,6 +30,31 @@ subjects:
     name: router-firmware
     namespace: maintenance
 ---
+# Deletes the CronJob's earlier failed Jobs after a successful run.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: router-firmware
+  namespace: maintenance
+rules:
+  - apiGroups: [batch]
+    resources: [jobs]
+    verbs: [list, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: router-firmware
+  namespace: maintenance
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: router-firmware
+subjects:
+  - kind: ServiceAccount
+    name: router-firmware
+    namespace: maintenance
+---
 # Reads node readiness.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole

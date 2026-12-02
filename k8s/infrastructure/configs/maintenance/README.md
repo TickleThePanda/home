@@ -20,7 +20,8 @@ CronJob runs at 01:00 Europe/London, before kured's 03:00–05:00 window:
    It checks that the lock is held for it, but never takes or releases it.
 4. Polls the run every 30s until it finishes. If it is still queued after
    90 minutes, behind another Deploy, it cancels the run.
-5. Releases the lock, or keeps it (below).
+5. Releases the lock, or keeps it (below). On success, it also deletes its
+   earlier failed Jobs.
 
 | Outcome | Lock | Job |
 |---|---|---|
@@ -31,10 +32,15 @@ CronJob runs at 01:00 Europe/London, before kured's 03:00–05:00 window:
 | Flash failed after sysupgrade started | kept, TTL removed | fails |
 | Pod died mid-run | expires after its TTL | fails |
 
-A failed Job fires `RouterFirmwareFailed`. A kept lock pauses kured until
-someone releases it. Check the router (`router/README.md`), release the lock
+A failed Job fires `RouterFirmwareFailed`. The CronJob's next successful
+run deletes its earlier failed Jobs, which clears the alert. A successful
+Deploy from a push doesn't, because it doesn't exercise the token, the lock
+or the dispatch.
+
+A kept lock pauses kured until someone releases it. Check the router
+(`router/README.md`), release the lock
 ([`kured/README.md`](../../controllers/kured/README.md#the-lock)), then
-delete the Job to clear the alert:
+delete the Job to clear the alert, or let the next successful run do it:
 
 ```sh
 kubectl -n maintenance delete job <job-name>
