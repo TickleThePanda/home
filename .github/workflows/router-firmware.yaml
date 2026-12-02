@@ -167,7 +167,9 @@ jobs:
           fi
 
       # The flash dropped cloudflared's upstream; the next deploy reaches the
-      # LAN through it.
+      # LAN through it. `rollout status` checks only the Deployment's current
+      # ReplicaSet. A pod selector would also match pods a node shutdown left
+      # Completed, which never become Ready.
       - name: Wait for the cluster API and cloudflared
         if: steps.flash.outcome == 'success'
         run: |
@@ -177,8 +179,8 @@ jobs:
             [ "$i" -lt 30 ] || { echo "::error::API server not ready 5 min after the flash"; exit 1; }
             sleep 10
           done
-          kubectl wait --all-namespaces --for=condition=Ready pod \
-            --selector pod=cloudflared --timeout=300s
+          kubectl -n cloudflared rollout status deploy/cloudflared-deployment \
+            --timeout=300s
 
       # A failure before sysupgrade releases the lock. One after it keeps the
       # lock, which pauses kured until someone releases it by hand
