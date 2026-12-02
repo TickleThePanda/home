@@ -1,0 +1,68 @@
+# Deletes finished pods whose controller is a ReplicaSet, StatefulSet or
+# DaemonSet. See README.md.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pod-cleanup
+  namespace: maintenance
+spec:
+  schedule: "17 * * * *"
+  timeZone: Europe/London
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 600
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: pod-cleanup
+        spec:
+          serviceAccountName: pod-cleanup
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+          containers:
+            - name: pod-cleanup
+              image: alpine/k8s:1.37.3
+              command:
+                - bash
+                - -c
+                - |
+                  set -euo pipefail
+                  kubectl get pods --all-namespaces -o json \
+                    | jq -r '.items[]
+                        | select(.status.phase == "Succeeded" or .status.phase == "Failed")
+                        | select(.metadata.deletionTimestamp == null)
+                        | select(any(.metadata.ownerReferences[]?;
+                            .controller == true
+                            and (.kind == "ReplicaSet" or .kind == "StatefulSet" or .kind == "DaemonSet")))
+                        | "\(.metadata.namespace) \(.metadata.name)"' \
+                    | while read -r ns name; do
+                        kubectl -n "$ns" delete pod "$name" --ignore-not-found --wait=false
+                      done
+              env:
+                - name: HOME
+                  value: /tmp
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: tmp
+              emptyDir: {}

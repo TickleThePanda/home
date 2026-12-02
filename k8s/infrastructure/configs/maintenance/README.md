@@ -1,6 +1,7 @@
 # maintenance
 
-Scheduled jobs that take things down on purpose, under kured's lock
+Scheduled cluster maintenance jobs. `router-firmware` takes things down on
+purpose, under kured's lock
 ([`kured/README.md`](../../controllers/kured/README.md#the-lock)).
 
 ## router-firmware
@@ -80,3 +81,18 @@ kubectl -n maintenance delete job rf-test
 
 This flashes the router if it doesn't run the current build, cutting the
 internet for a few minutes.
+
+## pod-cleanup
+
+Runs hourly. It deletes finished pods (`Completed`, or `Failed`) whose
+controller is a ReplicaSet, StatefulSet or DaemonSet.
+
+A node shutdown without a drain leaves such pods behind. The Sunday
+`proxmox-reboot` and power cuts both do this. The kubelet's graceful shutdown
+stops each pod in place, and the controller starts a replacement elsewhere,
+but nothing deletes the old pod. Kubernetes' own cleanup only starts above
+12,500 finished pods. Left alone, they show up in every label selector and
+never become Ready.
+
+It never touches Job pods, so CronJob history and logs stay until the Job's
+own `ttlSecondsAfterFinished` or history limit removes them.

@@ -1,5 +1,5 @@
 # Nothing here serves. router-firmware talks to DNS, the API server,
-# Prometheus and GitHub's API.
+# Prometheus and GitHub's API; pod-cleanup only to the API server.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -56,4 +56,23 @@ spec:
             cidr: 0.0.0.0/0
       ports:
         - port: 443
+          protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: restrict-egress-pod-cleanup
+  namespace: maintenance
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: pod-cleanup
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 192.168.1.32/32
+      ports:
+        - port: 6443
           protocol: TCP
