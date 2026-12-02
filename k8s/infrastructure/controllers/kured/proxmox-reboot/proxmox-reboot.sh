@@ -156,3 +156,19 @@ trap - EXIT
 k uncordon "$pi" >/dev/null
 release_lock
 log "uncordoned $pi and released kured's lock"
+
+# A full reboot succeeded, so earlier failures are stale. Deleting their Jobs
+# clears ProxmoxRebootFailed. Only this path clears them: it took kured's
+# lock, so no earlier failed run still holds it. A dry run proves nothing.
+if [[ $DRY_RUN != true ]]; then
+    k -n kube-system get jobs -o json \
+        | jq -r '.items[]
+            | select(any(.metadata.ownerReferences[]?; .kind == "CronJob" and .name == "proxmox-reboot"))
+            | select((.status.failed // 0) > 0)
+            | .metadata.name' \
+        | while read -r job; do
+            k -n kube-system delete job "$job" --ignore-not-found >/dev/null \
+                && log "deleted earlier failed Job $job" \
+                || log "cannot delete earlier failed Job $job"
+        done || log "cannot list earlier failed Jobs"
+fi

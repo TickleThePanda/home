@@ -132,7 +132,8 @@ groups:
 
       # The proxmox-reboot CronJob (k8s/infrastructure/controllers/kured/). A failure after
       # the reboot keeps kured's lock, so kured stays paused until someone
-      # releases it. Failed Jobs are deleted after a week, which clears this.
+      # releases it. The next successful reboot deletes failed Jobs; otherwise
+      # they go after a week.
       - alert: ProxmoxRebootFailed
         expr: kube_job_status_failed{namespace="kube-system", job_name=~"proxmox-reboot-.*"} > 0
         labels:
