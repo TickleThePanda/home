@@ -40,7 +40,13 @@ Documentation and comments: simple, concise, practical.
   `nodeSelector`, pins Pi-bound workloads to the Pi.
 - SSH by IP, no host aliases. `panda@192.168.1.2` for the Pi; every node
   takes the `deploy` CI key, and control-plane work goes through
-  `deploy@192.168.1.32`. `panda`'s sudo on the Pi is deliberately narrow
+  `deploy@192.168.1.32`. Your own key is `.keys/deploy` (gitignored, local
+  to this checkout; its public half is in `ansible/files/ssh-authorized-keys`
+  and `ansible/group_vars/proxmox.yml`). Connect with
+  `ssh -i .keys/deploy -o IdentitiesOnly=yes -o UserKnownHostsFile=ansible/known_hosts`:
+  `deploy@` on the k3s nodes, `root@` on `proxmox-01` and the router. If
+  `.keys/deploy` is missing, ask the owner; don't generate a replacement.
+  `panda`'s sudo on the Pi is deliberately narrow
   (`k3s-agent` control, reading k3s config). Anything broader needs the
   owner.
 - The local kubeconfig's client cert doesn't auto-rotate. On "server has
