@@ -6,6 +6,11 @@ deploy_key
 deploy_key.pub
 __pycache__
 
+# Claude Code's SSH keypair (.keys/deploy, .keys/deploy.pub). The public half
+# is trusted through ansible/files/ssh-authorized-keys; the private half stays
+# on the machine that generated it.
+/.keys/
+
 # Ansible's jsonfile fact cache (ansible/ansible.cfg). Regenerated each run;
 # in CI it is an actions/cache entry, not committed.
 .ansible_fact_cache/
