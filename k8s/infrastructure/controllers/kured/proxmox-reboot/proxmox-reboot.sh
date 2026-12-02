@@ -92,11 +92,35 @@ wait_for() {
     done
 }
 
+# Delete the CronJob's earlier failed Jobs, which clears ProxmoxRebootFailed.
+clear_failed_jobs() {
+    k -n kube-system get jobs -o json \
+        | jq -r '.items[]
+            | select(any(.metadata.ownerReferences[]?; .kind == "CronJob" and .name == "proxmox-reboot"))
+            | select((.status.failed // 0) > 0)
+            | .metadata.name' \
+        | while read -r job; do
+            k -n kube-system delete job "$job" --ignore-not-found >/dev/null \
+                && log "deleted earlier failed Job $job" \
+                || log "cannot delete earlier failed Job $job"
+        done || log "cannot list earlier failed Jobs"
+}
+
 # DRY_RUN goes through the lock and cordon even when no reboot is due.
 if [[ $DRY_RUN == true ]]; then
     log "DRY_RUN: skipping the reboot-required check"
 elif [[ $(prom 'node_reboot_required{hostname="proxmox-01"}') != 1 ]]; then
     log "proxmox-01 does not need a reboot"
+    # Earlier failures are stale, unless a run that failed after the reboot
+    # still holds kured's lock: then kured is paused and the alert stays.
+    holder=$(k -n "$ns" get ds "$ds" -o json \
+        | jq -r --arg a "$lock" '.metadata.annotations[$a] // empty | fromjson | .nodeID') \
+        || { log "cannot read kured's lock; keeping earlier failed Jobs"; exit 0; }
+    if [[ $holder == "$lock_owner" ]]; then
+        log "kured's lock is still held by an earlier run; keeping its failed Jobs"
+    else
+        clear_failed_jobs
+    fi
     exit 0
 else
     log "proxmox-01 needs a reboot"
@@ -157,18 +181,7 @@ k uncordon "$pi" >/dev/null
 release_lock
 log "uncordoned $pi and released kured's lock"
 
-# A full reboot succeeded, so earlier failures are stale. Deleting their Jobs
-# clears ProxmoxRebootFailed. Only this path clears them: it took kured's
-# lock, so no earlier failed run still holds it. A dry run proves nothing.
-if [[ $DRY_RUN != true ]]; then
-    k -n kube-system get jobs -o json \
-        | jq -r '.items[]
-            | select(any(.metadata.ownerReferences[]?; .kind == "CronJob" and .name == "proxmox-reboot"))
-            | select((.status.failed // 0) > 0)
-            | .metadata.name' \
-        | while read -r job; do
-            k -n kube-system delete job "$job" --ignore-not-found >/dev/null \
-                && log "deleted earlier failed Job $job" \
-                || log "cannot delete earlier failed Job $job"
-        done || log "cannot list earlier failed Jobs"
-fi
+# A full reboot succeeded, so earlier failures are stale. This run took
+# kured's lock, so no earlier failed run still holds it. A dry run proves
+# nothing.
+[[ $DRY_RUN == true ]] || clear_failed_jobs
