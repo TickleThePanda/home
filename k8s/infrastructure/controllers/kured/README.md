@@ -54,9 +54,9 @@ While it runs, the control plane, both workers, CI's tunnel and home DNS
 A failure before step 4 undoes steps 2–3. A failure after it keeps the
 lock, so kured stays paused, and fires `ProxmoxRebootFailed`. Read the
 Job's log, fix the problem, then release the lock (below). The alert stays
-firing until the failed Job is gone. The next run that reboots successfully
-deletes it; otherwise it goes after a week. Delete it to clear the alert
-sooner:
+firing until the failed Job is gone. The next weekly run deletes it after a
+successful reboot, or when no reboot is needed and kured's lock is free.
+Otherwise it goes after a week. Delete it to clear the alert sooner:
 
 ```sh
 kubectl -n kube-system delete job <job-name>
