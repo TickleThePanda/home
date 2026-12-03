@@ -8,6 +8,7 @@ resources:
 - ./apps/geopulse
 - ./apps/headlamp
 - ./apps/label-studio
+- ./apps/silverbullet
 - ./auth/lldap
 - ./auth/pocketid
 - ./auth/pocketid-clients
