@@ -44,9 +44,9 @@ Services, PVCs and HTTPRoutes. Upstream can create and delete those anywhere.
 
 Headlamp, TinyAuth and GeoPulse read `client_secret` from
 `<client>-oidc-credentials`, which the operator writes here and Reflector
-mirrors into each app's namespace. Audiobookshelf keeps its secret in its own
-database and Home Assistant is a public client, so the operator manages no
-secret for either.
+mirrors into each app's namespace. Audiobookshelf and SilverBullet keep their
+secrets in their own storage and Home Assistant is a public client, so the
+operator manages no secret for any of them.
 
 To replace a secret, annotate the client with
 `pocketid.internal/regenerate-client-secret: "true"`. The old secret stays
@@ -71,8 +71,8 @@ the operator gone nothing removes the finalizers.
   `ENCRYPTION_KEY` (`auth/pocketid/secret.sops.yaml`). That keeps every client
   secret, including the ones apps outside the cluster hold. Without a backup,
   the operator recreates each client with its declared ID, but clients whose
-  secret lives outside a Kubernetes Secret (Audiobookshelf) need a new secret
-  pasted into the app.
+  secret lives outside a Kubernetes Secret (Audiobookshelf, SilverBullet) need
+  a new secret pasted into the app.
 - **The API key:** it lives in git under SOPS. To rotate it, edit
   `auth/pocketid/static-api-key.sops.yaml` and push; Pocket ID restarts with
   the new key and Reflector updates the mirror.

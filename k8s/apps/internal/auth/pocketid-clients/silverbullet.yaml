@@ -1,0 +1,21 @@
+# SilverBullet keeps its client secret in /data/authentication.json (set in
+# its Dashboard), not in a Kubernetes Secret, so the operator never touches it.
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: silverbullet
+spec:
+  clientID: 1dbcaa02-bb8c-4d1c-8bbb-4b85360454b1
+  name: SilverBullet
+  launchUrl: https://notes.internal.ticklethepanda.co.uk
+  callbackUrls:
+    - https://notes.internal.ticklethepanda.co.uk/.auth/central/oidc/callback
+  pkceEnabled: true
+  skipConsent: true
+  allowedUserGroups:
+    - groupName: internal_user
+  logo:
+    autoGenerate: false
+  secret:
+    enabled: false
+    storeClientSecret: false
