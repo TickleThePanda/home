@@ -26,7 +26,7 @@ jobs:
       # pin moved on every Renovate run instead of merging. The Mend app runs
       # the latest release too. Renovate proposes the next major. Needs the
       # Node version below.
-      RENOVATE_VERSION: 44
+      RENOVATE_VERSION: 45
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
