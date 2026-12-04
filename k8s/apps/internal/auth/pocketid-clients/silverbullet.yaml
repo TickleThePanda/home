@@ -7,8 +7,9 @@ metadata:
 spec:
   clientID: 1dbcaa02-bb8c-4d1c-8bbb-4b85360454b1
   name: SilverBullet
-  launchUrl: https://notes.internal.ticklethepanda.co.uk
+  launchUrl: https://silverbullet.internal.ticklethepanda.co.uk
   callbackUrls:
+    - https://silverbullet.internal.ticklethepanda.co.uk/.auth/central/oidc/callback
     - https://notes.internal.ticklethepanda.co.uk/.auth/central/oidc/callback
   pkceEnabled: true
   skipConsent: true

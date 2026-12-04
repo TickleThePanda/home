@@ -1,5 +1,7 @@
 # No tinyauth middleware: SilverBullet does its own Pocket ID login, and a
 # second forward-auth session would break its service worker's sync.
+# silverbullet.internal is the server's primary URL (Dashboard, central SSO);
+# the Notes space is bound to the notes.internal host in the Dashboard.
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -7,7 +9,7 @@ metadata:
   namespace: silverbullet
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/href: https://notes.internal.ticklethepanda.co.uk
+    gethomepage.dev/href: https://silverbullet.internal.ticklethepanda.co.uk
     gethomepage.dev/name: SilverBullet
     gethomepage.dev/group: Applications
     gethomepage.dev/icon: silverbullet
@@ -19,7 +21,7 @@ spec:
   tls: {}
   routes:
     - kind: Rule
-      match: Host(`notes.internal.ticklethepanda.co.uk`)
+      match: Host(`silverbullet.internal.ticklethepanda.co.uk`) || Host(`notes.internal.ticklethepanda.co.uk`)
       services:
         - name: silverbullet
           namespace: silverbullet
