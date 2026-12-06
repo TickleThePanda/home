@@ -49,8 +49,11 @@ partition table).
   hand first.
 - A VM is cloned + configured only if its VMID does not exist yet.
   `proxmox_kvm`'s update mode does not diff — it always reports changed — so
-  reshaping an existing VM's CPU / RAM / IP means deleting it and re-running.
+  reshaping an existing VM's cores / RAM / IP means deleting it and re-running.
   The VMs are disposable by design.
+- Startup order and CPU type (`proxmox_vm_cpu`) are reconciled on existing
+  VMs. A CPU type change applies at the VM's next stop/start, not a guest
+  reboot.
 - Disk resize and power state do diff, so the drift `--check` gate stays
   green in steady state.
 
