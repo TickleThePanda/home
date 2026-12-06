@@ -37,12 +37,14 @@ spec:
             - huggingface-cli
             - download
             - deepdml/faster-whisper-large-v3-turbo-ct2
+          # huggingface-cli reads the whole 1.6 GB file back after download;
+          # 512Mi got it OOM-killed.
           resources:
             requests:
               cpu: 50m
               memory: 128Mi
             limits:
-              memory: 512Mi
+              memory: 2Gi
           volumeMounts:
             - mountPath: /home/ubuntu/.cache/huggingface
               name: hf-cache
