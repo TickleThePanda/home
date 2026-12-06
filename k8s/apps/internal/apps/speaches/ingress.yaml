@@ -1,0 +1,27 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: speaches
+  namespace: speaches
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/href: https://speaches.internal.ticklethepanda.co.uk
+    gethomepage.dev/name: Speaches
+    gethomepage.dev/group: Applications
+    gethomepage.dev/icon: mdi-microphone-message
+    gethomepage.dev/description: Speech to text
+    gethomepage.dev/pod-selector: app=speaches
+spec:
+  entryPoints:
+    - int-web-secure
+  tls: {}
+  routes:
+    - kind: Rule
+      match: Host(`speaches.internal.ticklethepanda.co.uk`)
+      middlewares:
+        - name: tinyauth
+          namespace: tinyauth
+      services:
+        - name: speaches
+          namespace: speaches
+          port: 80

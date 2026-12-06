@@ -1,0 +1,85 @@
+# Speaches serves Whisper STT behind an OpenAI-compatible API. In-cluster
+# clients call http://speaches.speaches.svc/v1/... directly.
+#
+# Models live in a disposable emptyDir rather than a PVC, so the pod stays
+# off the Pi. Speaches 0.8 can't preload models, so the init container
+# downloads them into the Hugging Face cache before the server starts. It
+# lists any cached CTranslate2 ASR repo as a model. Each pod start re-downloads
+# ~1.6 GB.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: speaches
+  namespace: speaches
+  labels:
+    app: speaches
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: speaches
+  # Avoid two downloads and two loaded models during a rollout.
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: speaches
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      initContainers:
+        - name: fetch-model
+          image: ghcr.io/speaches-ai/speaches:0.8.3-cpu
+          command:
+            - huggingface-cli
+            - download
+            - deepdml/faster-whisper-large-v3-turbo-ct2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - mountPath: /home/ubuntu/.cache/huggingface
+              name: hf-cache
+      containers:
+        - name: speaches
+          image: ghcr.io/speaches-ai/speaches:0.8.3-cpu
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+            limits:
+              memory: 3Gi
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: LOG_LEVEL
+              value: info
+            - name: WHISPER__COMPUTE_TYPE
+              value: int8
+            # Keep the model loaded: its memory is reserved by the request
+            # anyway, and a reload delays the first request by seconds.
+            - name: WHISPER__TTL
+              value: "-1"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+          volumeMounts:
+            - mountPath: /home/ubuntu/.cache/huggingface
+              name: hf-cache
+      volumes:
+        - name: hf-cache
+          emptyDir:
+            sizeLimit: 4Gi

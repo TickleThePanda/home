@@ -9,6 +9,7 @@ resources:
 - ./apps/headlamp
 - ./apps/label-studio
 - ./apps/silverbullet
+- ./apps/speaches
 - ./auth/lldap
 - ./auth/pocketid
 - ./auth/pocketid-clients
