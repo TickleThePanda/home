@@ -3,17 +3,14 @@
 # wait for it to connect.
 #
 # cloudflare-mesh is the WARP client without the GUI. cloudflare-warp drags in
-# ~70 GUI packages from the Ubuntu mirror, which can take minutes. It is
-# published only in the staging repo's `nightly` component, so this installs
-# whatever nightly is current; the log shows which.
+# ~70 GUI packages from the Ubuntu mirror, which can take minutes. This
+# installs the current stable release; the log shows which.
 
 set -Eeuo pipefail
 
-repo=https://pkg-staging.cloudflareclient.com
-# Cloudflare's package signing key, the one pkg.cloudflareclient.com (the
-# production repo) also serves and signs with. Check it independently of the
-# staging repo before trusting a new one: `curl -fsSL
-# https://pkg.cloudflareclient.com/pubkey.gpg | gpg --show-keys`.
+repo=https://pkg.cloudflareclient.com
+# Cloudflare's package signing key. Check a new one out of band before
+# trusting it: `curl -fsSL $repo/pubkey.gpg | gpg --show-keys`.
 fingerprint=C068A2B5771775193CBE1F2F6E2DD2174FA1C3BA
 keyring=/usr/share/keyrings/cloudflare-mesh-archive-keyring.gpg
 timeout=60
@@ -47,7 +44,7 @@ fingerprints=$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "fpr" { pri
     || fail "$repo/pubkey.gpg has fingerprint(s) ${fingerprints//$'\n'/ } -- expected $fingerprint"
 sudo gpg --yes --dearmor -o "$keyring" "$key" \
     || fail "couldn't install the signing key"
-echo "deb [signed-by=$keyring] $repo/ $(lsb_release -cs) nightly" \
+echo "deb [signed-by=$keyring] $repo/ $(lsb_release -cs) main" \
     | sudo tee /etc/apt/sources.list.d/cloudflare-mesh.list >/dev/null
 # A bad repo signature is only a warning, and apt then falls back to the
 # previous index. With none, it can't find cloudflare-mesh and fails.
@@ -56,7 +53,7 @@ sudo rm -f /var/lib/apt/lists/"${repo#https://}"_*
 sudo apt-get -o DPkg::Lock::Timeout=-1 update -q \
     || fail "apt-get update failed"
 sudo apt-get -o DPkg::Lock::Timeout=-1 install -y -q --no-install-recommends cloudflare-mesh \
-    || fail "couldn't install cloudflare-mesh from $repo (nightly)"
+    || fail "couldn't install cloudflare-mesh from $repo"
 echo "Installed cloudflare-mesh $(dpkg-query -W -f='${Version}' cloudflare-mesh)"
 sudo systemctl enable --now warp-svc
 
