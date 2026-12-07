@@ -5,7 +5,10 @@
 # off the Pi. Speaches 0.8 can't preload models, so the init container
 # downloads them into the Hugging Face cache before the server starts. It
 # lists any cached CTranslate2 ASR repo as a model. Each pod start re-downloads
-# ~1.6 GB.
+# it (~490 MB).
+#
+# The model is Whisper small: the workers' 2 vCPUs took ~5x real time on
+# large-v3-turbo.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -36,15 +39,15 @@ spec:
           command:
             - huggingface-cli
             - download
-            - deepdml/faster-whisper-large-v3-turbo-ct2
-          # huggingface-cli reads the whole 1.6 GB file back after download;
-          # 512Mi got it OOM-killed.
+            - Systran/faster-whisper-small
+          # huggingface-cli reads the whole model file back after download,
+          # so the limit must exceed its size.
           resources:
             requests:
               cpu: 50m
               memory: 128Mi
             limits:
-              memory: 2Gi
+              memory: 1Gi
           volumeMounts:
             - mountPath: /home/ubuntu/.cache/huggingface
               name: hf-cache
@@ -54,9 +57,9 @@ spec:
           resources:
             requests:
               cpu: 500m
-              memory: 2Gi
+              memory: 1Gi
             limits:
-              memory: 3Gi
+              memory: 2Gi
           ports:
             - name: http
               containerPort: 8000
