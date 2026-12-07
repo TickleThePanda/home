@@ -53,7 +53,8 @@ fi
 # Workers first, control plane last.
 workers=() control=()
 for name in "${requested[@]}"; do
-  if kubectl get node "$name" -o name -l node-role.kubernetes.io/control-plane | grep -q .; then
+  role=$(kubectl get node "$name" -o jsonpath='{.metadata.labels.node-role\.kubernetes\.io/control-plane}')
+  if [[ $role == true ]]; then
     control+=("$name")
   else
     workers+=("$name")
@@ -138,7 +139,8 @@ for node in "${workers[@]}"; do
   kubectl cordon "$node" >/dev/null
   evacuate_cloudflared "$node"
   log "draining $node"
-  kubectl drain "$node" --ignore-daemonsets --delete-emptydir-data --timeout=10m >/dev/null
+  kubectl drain "$node" --ignore-daemonsets --delete-emptydir-data --timeout=10m \
+    >/dev/null 2> >(grep -vE '^Warning: ignoring DaemonSet|client-side throttling' >&2)
   phase=restarting
   restart_vm "$node"
   kubectl uncordon "$node" >/dev/null
