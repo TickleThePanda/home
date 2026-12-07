@@ -1,0 +1,30 @@
+# Cluster DNS runs two replicas, so draining one node (kured, a VM restart)
+# doesn't cut DNS for every pod. k3s owns the CoreDNS Deployment and
+# re-applies it on every restart, but its manifest never sets `replicas`, so
+# the count is ours to set. An HPA with min = max holds it at 2. It enforces
+# the minimum before it reads any metric.
+#
+# The manifest's topology spread (DoNotSchedule per hostname) keeps the two
+# replicas on different nodes: the workers, or the Pi when one is drained.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: coredns
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: coredns
+  minReplicas: 2
+  maxReplicas: 2
+---
+# A drain evicts one replica at a time and waits for its replacement.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: coredns
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      k8s-app: kube-dns
