@@ -63,6 +63,11 @@ spec:
           env:
             - name: LOG_LEVEL
               value: info
+            # The UI's backend calls the API itself. By default it uses the
+            # browser's URL, which goes back through Traefik without the
+            # user's tinyauth cookie and gets a 401.
+            - name: LOOPBACK_HOST_URL
+              value: http://localhost:8000
             - name: WHISPER__COMPUTE_TYPE
               value: int8
             # Keep the model loaded: its memory is reserved by the request
