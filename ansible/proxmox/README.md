@@ -53,7 +53,8 @@ partition table).
   The VMs are disposable by design.
 - Startup order and CPU type (`proxmox_vm_cpu`) are reconciled on existing
   VMs. A CPU type change applies at the VM's next stop/start, not a guest
-  reboot.
+  reboot. `scripts/restart-k3s-vms.sh` does a rolling stop/start of every
+  VM under kured's lock.
 - Disk resize and power state do diff, so the drift `--check` gate stays
   green in steady state.
 
