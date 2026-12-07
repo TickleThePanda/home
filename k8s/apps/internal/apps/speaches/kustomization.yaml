@@ -9,3 +9,9 @@ resources:
   - ./deployment.yaml
   - ./service.yaml
   - ./ingress.yaml
+
+# Mounted with subPath, so the hashed name forces a rollout on change.
+configMapGenerator:
+  - name: speaches-ui
+    files:
+      - app.py=ui-app.py
