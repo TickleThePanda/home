@@ -1,4 +1,4 @@
-FROM python:3.15.2-slim
+FROM python:3.15.3-slim
 RUN pip install --no-cache-dir tzdata
 RUN useradd -u 1000 -m appuser
 COPY server.py /server.py
