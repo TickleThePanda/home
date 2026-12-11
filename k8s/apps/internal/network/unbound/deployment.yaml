@@ -28,7 +28,7 @@ spec:
                     app: unbound
       containers:
         - name: unbound
-          image: klutchell/unbound:1.26.2
+          image: klutchell/unbound:v1.26.3
           imagePullPolicy: IfNotPresent
           resources:
             requests:
