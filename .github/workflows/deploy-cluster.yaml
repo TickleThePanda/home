@@ -49,9 +49,9 @@ jobs:
       # Same release as the FluxInstance's distribution.version
       # (scripts/check-versions.sh checks they match).
       - name: Install the flux CLI
-        uses: fluxcd/flux2/action@23dcfe98fe672acdf44ecd9c60cbac41b57f5de8 # v2.10.1
+        uses: fluxcd/flux2/action@23dcfe98fe672acdf44ecd9c60cbac41b57f5de8 # v2.10.2
         with:
-          version: 2.10.1
+          version: 2.10.2
 
       # Flux manages k8s/cluster/ itself (sync/self.yaml); CI never applies
       # it. CI holds no age key, so it can't bootstrap Flux either -- a human
