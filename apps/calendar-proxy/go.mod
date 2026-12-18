@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/teambition/rrule-go v1.8.2
-	golang.org/x/crypto/x509roots/fallback v0.0.0-20261211175646-6ecee1051c3c
+	golang.org/x/crypto/x509roots/fallback v0.0.0-20261216131220-24b868333c62
 	gopkg.in/yaml.v3 v3.0.1
 )
 
