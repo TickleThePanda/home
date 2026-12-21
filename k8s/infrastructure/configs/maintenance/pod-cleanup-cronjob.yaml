@@ -29,7 +29,7 @@ spec:
             runAsGroup: 65534
           containers:
             - name: pod-cleanup
-              image: alpine/k8s:1.37.4
+              image: alpine/k8s:1.38.0
               command:
                 - bash
                 - -c
