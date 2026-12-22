@@ -22,7 +22,7 @@ spec:
       serviceAccountName: headlamp
       containers:
         - name: headlamp
-          image: ghcr.io/headlamp-k8s/headlamp:v0.46.0
+          image: ghcr.io/headlamp-k8s/headlamp:v0.47.0
           # Users sign in through Pocket ID; Headlamp forwards their ID token
           # to the API server, which checks it against the same client ID
           # (ansible/group_vars/k3s_cluster.yml). Access comes from rbac.yaml.
